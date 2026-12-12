@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Generated files
+dist/
+output/
+
+# Private files
+local/
+.env
+.env.*
+
+# Operating system
+.DS_Store
+Thumbs.db
