@@ -5,8 +5,14 @@
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
   exclude-result-prefixes="#all">
-  <xsl:output method="html" encoding="UTF-8" indent="no"/>
+  <xsl:output method="html" version="5.0" include-content-type="no" encoding="UTF-8" indent="no"/>
   <xsl:include href="templates/formatting.xslt"/>
+  <xsl:include href="templates/header.xslt"/>
+  <xsl:include href="templates/parties.xslt"/>
+  <xsl:include href="templates/metadata.xslt"/>
+  <xsl:include href="templates/lines.xslt"/>
+  <xsl:include href="templates/summary.xslt"/>
+  <xsl:include href="templates/footer.xslt"/>
 
   <xsl:variable name="document-css">
     <build:text href="../styles/invoice.css"/>
@@ -22,32 +28,35 @@
     <build:xml href="../data/ubl-tr-codes.xml"/>
   </xsl:variable>
 
-  <!-- Build preview only, until the invoice layout is added. -->
+  <xsl:variable name="despatch-references" select="/inv:Invoice/cac:DespatchDocumentReference[normalize-space(cbc:ID) or normalize-space(cbc:IssueDate)]"/>
+  <xsl:variable name="line-discounts" select="/inv:Invoice/cac:InvoiceLine/cac:AllowanceCharge
+    [normalize-space(cbc:ChargeIndicator) = ('false', '0')][cbc:Amount[normalize-space() and number(.) != 0]]"/>
+  <xsl:variable name="invoice-objection-notice" select="'İşbu faturaya 7 gün içinde itiraz edilmediği takdirde kabul edilmiş sayılır.'"/>
+  <xsl:variable name="invoice-notice" select="concat('İrsaliye yerine geçerlidir. ', $invoice-objection-notice)"/>
+
   <xsl:template match="/">
+    <xsl:if test="not(inv:Invoice)">
+      <xsl:message terminate="yes">Expected a UBL Invoice document.</xsl:message>
+    </xsl:if>
+    <xsl:apply-templates select="inv:Invoice"/>
+  </xsl:template>
+
+  <xsl:template match="inv:Invoice">
     <html lang="tr">
       <head>
-        <title>e-Fatura · Derleme testi</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title><xsl:value-of select="('e-Fatura', cbc:ID[normalize-space()])" separator=" | "/></title>
         <style type="text/css"><xsl:value-of select="$document-css"/></style>
       </head>
       <body>
         <main class="document">
-          <xsl:if test="string($logo-uri)">
-            <img class="brand-logo" src="{$logo-uri}" alt="Firma logosu"/>
-          </xsl:if>
-          <img class="gib-logo" src="{$gib-logo-uri}" alt="Gelir İdaresi Başkanlığı"/>
-          <h1>Derleme testi · Mali değeri yoktur</h1>
-          <p><xsl:value-of select="inv:Invoice/cbc:ID"/></p>
-          <xsl:for-each select="inv:Invoice/cac:InvoiceLine/cbc:InvoicedQuantity">
-            <p>
-              <xsl:call-template name="number">
-                <xsl:with-param name="value" select="."/>
-              </xsl:call-template>
-              <xsl:text> </xsl:text>
-              <xsl:call-template name="unit-label">
-                <xsl:with-param name="code" select="@unitCode"/>
-              </xsl:call-template>
-            </p>
-          </xsl:for-each>
+          <xsl:call-template name="header"/>
+          <xsl:call-template name="parties"/>
+          <xsl:call-template name="metadata"/>
+          <xsl:call-template name="lines"/>
+          <xsl:call-template name="summary"/>
+          <xsl:call-template name="footer"/>
         </main>
         <script type="text/javascript"><xsl:value-of select="$qr-browser-library"/></script>
       </body>
