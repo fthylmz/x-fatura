@@ -1,0 +1,20 @@
+{
+  "name": "x-fatura",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "build": "node tools/build.js",
+    "render": "node tools/render.js",
+    "format": "biome format --write .",
+    "lint": "biome lint .",
+    "check": "biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "saxon-js": "2.7.0",
+    "xslt3": "2.7.0"
+  }
+}

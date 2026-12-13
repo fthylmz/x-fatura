@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<units>
+  <unit code="C62" abbreviation="ADET"/>
+  <unit code="KGM" abbreviation="KG"/>
+  <unit code="LTR" abbreviation="LT"/>
+  <unit code="LM" abbreviation="LM" display="MTÜL"/>
+</units>

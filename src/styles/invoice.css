@@ -1,0 +1,523 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10pt;
+  color: #0f1d25;
+  background: #fff;
+  margin: 0;
+  line-height: 1.3;
+}
+
+p,
+h1,
+h2 {
+  margin: 0;
+}
+
+.document {
+  max-width: 190mm;
+  margin: 12mm auto;
+  padding: 0;
+  overflow-wrap: break-word;
+}
+
+.document-header {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  padding-bottom: 3mm;
+  border-bottom: 2px solid #d02d1e;
+}
+
+.brand,
+.authority-brand,
+.header-qr {
+  display: table-cell;
+  vertical-align: top;
+}
+
+.header-mark {
+  display: table;
+  width: 140px;
+  height: 140px;
+}
+
+.header-mark-content {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.authority-brand .header-mark {
+  margin: 0 auto;
+}
+
+.brand {
+  width: 40%;
+}
+
+.brand-logo {
+  width: 37mm;
+  display: block;
+  height: auto;
+}
+
+.authority-brand {
+  width: 20%;
+  text-align: center;
+}
+
+.gib-logo {
+  width: 23mm;
+  display: block;
+  height: auto;
+  margin: 0 auto;
+}
+
+.document-title {
+  margin: 2mm 0 0;
+}
+
+.header-qr {
+  width: 40%;
+  text-align: right;
+}
+
+.invoice-qr {
+  display: block;
+  width: 140px;
+  height: 140px;
+  margin-left: auto;
+}
+
+h1 {
+  font-size: 9pt;
+  margin: 3px 0;
+  font-weight: 400;
+}
+
+.eyebrow {
+  color: #59636a;
+  font-size: 9pt;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+.document-number,
+.document-date {
+  font-size: 10pt;
+  font-weight: 700;
+}
+
+.document-parties {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin: 2mm 0;
+}
+
+.document-party {
+  display: table-cell;
+  width: 50%;
+  padding-right: 3mm;
+  vertical-align: top;
+}
+
+.document-party + .document-party {
+  padding-right: 0;
+  padding-left: 3mm;
+  border-left: 1px solid #dce0e2;
+}
+
+.party-name {
+  margin: 0.5mm 0;
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.address,
+.party-email {
+  font-size: 9pt;
+  line-height: 1.2;
+}
+
+.party-email {
+  margin-bottom: 1mm;
+}
+
+.party-details {
+  margin-top: 1mm;
+  font-size: 9pt;
+  line-height: 1.2;
+}
+
+.detail {
+  margin: 0;
+}
+
+.field-label,
+.muted {
+  color: #59636a;
+}
+
+.document-metadata {
+  border-top: 1px solid #dce0e2;
+  border-bottom: 1px solid #dce0e2;
+}
+
+.metadata-fields {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.document-identifiers {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  padding: 2mm 0;
+  border-bottom: 1px solid #dce0e2;
+}
+
+.document-customization,
+.document-uuid {
+  display: table-cell;
+  vertical-align: middle;
+  font-size: 8pt;
+}
+
+.document-customization {
+  width: 35%;
+  padding-right: 2mm;
+}
+
+.metadata-cell {
+  display: table-cell;
+  vertical-align: top;
+  padding: 2mm 2mm 2mm 0;
+  font-size: 9pt;
+}
+
+.metadata-cell .eyebrow {
+  margin-bottom: 1mm;
+}
+
+.document-lines {
+  font-size: 9pt;
+  table-layout: fixed;
+  width: 100%;
+  margin-top: 4mm;
+  border-collapse: collapse;
+}
+
+caption {
+  padding: 0 0 2mm;
+  text-align: left;
+  font-size: 10pt;
+  font-weight: 700;
+}
+
+.document-lines th {
+  padding: 2mm 1mm;
+  border-top: 1px solid #0f1d25;
+  border-bottom: 1px solid #0f1d25;
+  font-weight: 700;
+  text-align: left;
+}
+
+.document-lines td {
+  padding: 2.5mm 1mm;
+  vertical-align: top;
+  border-bottom: 1px solid #dce0e2;
+}
+
+.col-index {
+  width: 4%;
+}
+
+.col-description {
+  width: 44%;
+}
+
+.col-description-discount {
+  width: 34%;
+}
+
+.col-discount {
+  width: 10%;
+}
+
+.col-quantity {
+  width: 8%;
+}
+
+.col-price {
+  width: 14%;
+}
+
+.col-tax {
+  width: 14%;
+}
+
+.col-amount {
+  width: 16%;
+}
+
+.numeric,
+.document-lines th.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-index {
+  color: #59636a;
+}
+
+.item-name {
+  font-weight: 700;
+}
+
+.item-code,
+.cell-detail {
+  display: block;
+  color: #59636a;
+  margin-top: 1mm;
+}
+
+.cell-detail {
+  font-size: 8pt;
+}
+
+.line-note {
+  margin-top: 2mm;
+  white-space: pre-wrap;
+}
+
+.document-closing {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  margin-top: 3mm;
+}
+
+.document-context,
+.document-summary {
+  display: table-cell;
+  vertical-align: top;
+}
+
+.document-context {
+  width: 55%;
+  padding-right: 5mm;
+}
+
+.document-summary {
+  width: 45%;
+}
+
+.totals-frame {
+  border: 1px solid #dce0e2;
+  padding: 2mm;
+}
+
+.document-orders + .document-notes {
+  border-top: 1px solid #dce0e2;
+  padding-top: 2mm;
+}
+
+.document-orders {
+  margin-bottom: 2mm;
+}
+
+.document-notes .eyebrow,
+.document-orders .eyebrow {
+  font-weight: 700;
+}
+
+.totals-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 9pt;
+}
+
+.totals-table th {
+  width: 62%;
+  text-align: left;
+  font-weight: 400;
+}
+
+.totals-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals-table th,
+.totals-table td {
+  padding: 0.8mm 0;
+  vertical-align: top;
+}
+
+.payable th,
+.payable td {
+  padding-top: 2mm;
+  border-top: 2px solid #d02d1e;
+  font-weight: 700;
+  font-size: 12pt;
+}
+
+.note {
+  margin-top: 1mm;
+  font-size: 9pt;
+  white-space: pre-wrap;
+}
+
+.document-footer {
+  margin-top: 2mm;
+  padding-top: 2mm;
+  border-top: 1px solid #dce0e2;
+  font-size: 9pt;
+}
+
+.bank-account p + p {
+  margin-top: 2mm;
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  .document {
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+
+  .document-header,
+  .document-parties,
+  .document-metadata,
+  .document-summary {
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  /* Rows must remain splittable: a description may be taller than a page. */
+  .document-lines tr {
+    page-break-inside: auto;
+  }
+
+  h2,
+  caption {
+    page-break-after: avoid;
+  }
+
+  .item-name {
+    page-break-after: avoid;
+  }
+}
+
+.invoice-notice {
+  white-space: normal;
+  margin-top: 0;
+  text-align: left;
+}
+
+.document-uuid {
+  width: 65%;
+  text-align: right;
+}
+
+.document-legal {
+  margin-top: 0;
+  padding-left: 2mm;
+  border-left: 2px solid #d02d1e;
+}
+
+.bank-accounts + .document-legal {
+  margin-top: 3mm;
+}
+
+.bank-account {
+  margin-top: 0;
+  font-size: 9pt;
+}
+
+.bank-line {
+  overflow-wrap: break-word;
+}
+
+.bank-label {
+  font-weight: 700;
+}
+
+.qr-placeholder {
+  margin-left: auto;
+  width: 140px;
+  height: 140px;
+  border: 1px dashed #9aa3a8;
+  display: block;
+  text-align: center;
+  color: #59636a;
+  font-size: 8pt;
+}
+
+.qr-placeholder span {
+  display: block;
+  padding-top: 54px;
+}
+
+.issue-time {
+  display: inline;
+  font-size: 8pt;
+  font-weight: 400;
+}
+
+/* Literal widths keep the five main fields stable in viewer and print output. */
+.metadata-cell:first-child {
+  width: 28%;
+}
+
+.metadata-cell:nth-child(2) {
+  width: 20%;
+}
+
+.metadata-cell:nth-child(3) {
+  width: 22%;
+}
+
+.metadata-cell:nth-child(4) {
+  width: 18%;
+}
+
+.metadata-cell:last-child {
+  width: 12%;
+  padding-right: 0;
+}
+
+.document-references {
+  border-top: 1px solid #dce0e2;
+  padding: 1.5mm 0 0.5mm;
+  text-align: left;
+  font-size: 8pt;
+}
+
+.document-reference {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  padding-bottom: 1mm;
+}
+
+.reference-field {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  padding-right: 3mm;
+}
