@@ -4,4 +4,5 @@
   <unit code="KGM" abbreviation="KG"/>
   <unit code="LTR" abbreviation="LT"/>
   <unit code="LM" abbreviation="LM" display="MTÜL"/>
+  <unit code="MTK" abbreviation="M2"/>
 </units>
