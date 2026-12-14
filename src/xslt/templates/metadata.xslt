@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:fmt="urn:x-fatura:formatting"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
   exclude-result-prefixes="#all">
@@ -24,7 +25,7 @@
         <div class="metadata-cell">
           <p class="eyebrow">FATURA TARİHİ</p>
           <p class="document-date">
-            <xsl:call-template name="date"><xsl:with-param name="value" select="cbc:IssueDate"/></xsl:call-template>
+            <xsl:value-of select="fmt:date(cbc:IssueDate)"/>
             <xsl:if test="normalize-space(cbc:IssueTime)">
               <xsl:text> </xsl:text><span class="issue-time">(<xsl:value-of select="cbc:IssueTime"/>)</span>
             </xsl:if>
@@ -52,7 +53,7 @@
               <xsl:if test="normalize-space(cbc:IssueDate)">
                 <span class="reference-field">
                   <span class="field-label"><xsl:value-of select="$label"/> TARİHİ: </span>
-                  <xsl:call-template name="date"><xsl:with-param name="value" select="cbc:IssueDate"/></xsl:call-template>
+                  <xsl:value-of select="fmt:date(cbc:IssueDate)"/>
                 </span>
               </xsl:if>
             </p>

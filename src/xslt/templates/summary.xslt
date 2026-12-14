@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:fmt="urn:x-fatura:formatting"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
   exclude-result-prefixes="#all">
@@ -52,8 +53,7 @@
                 <xsl:with-param name="uppercase" select="true()"/>
               </xsl:call-template>
               <xsl:if test="normalize-space(../cbc:Percent)">
-                <xsl:text> %</xsl:text>
-                <xsl:call-template name="decimal"><xsl:with-param name="value" select="../cbc:Percent"/></xsl:call-template>
+                <xsl:value-of select="concat(' ', fmt:percent(../cbc:Percent))"/>
               </xsl:if>
               <xsl:text> TUTARI</xsl:text>
             </xsl:when>
@@ -62,7 +62,7 @@
             <xsl:when test="self::cbc:PayableAmount">ÖDENECEK TUTAR</xsl:when>
           </xsl:choose>
         </th>
-        <td><xsl:call-template name="amount"><xsl:with-param name="node" select="."/></xsl:call-template></td>
+        <td><xsl:value-of select="fmt:amount(.)"/></td>
       </tr>
     </xsl:if>
   </xsl:template>
@@ -72,7 +72,7 @@
     <xsl:param name="uppercase" select="false()"/>
     <xsl:choose>
       <xsl:when test="normalize-space($scheme/cbc:TaxTypeCode) = '0015'">KDV</xsl:when>
-      <xsl:when test="$uppercase"><xsl:value-of select="translate($scheme/cbc:Name, $display-lower, $display-upper)"/></xsl:when>
+      <xsl:when test="$uppercase"><xsl:value-of select="fmt:uppercase($scheme/cbc:Name)"/></xsl:when>
       <xsl:otherwise><xsl:value-of select="$scheme/cbc:Name"/></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -83,16 +83,14 @@
     <xsl:variable name="subtotals" select="cac:TaxSubtotal/cbc:TaxAmount[normalize-space()]"/>
     <xsl:for-each select="if (($summary and $total) or not($subtotals)) then $total else $subtotals">
       <xsl:variable name="rate" select="(../self::cac:TaxSubtotal/cbc:Percent | ../self::cac:WithholdingTaxTotal[count(cac:TaxSubtotal) = 1]/cac:TaxSubtotal/cbc:Percent)[normalize-space()]"/>
-      <xsl:variable name="amount"><xsl:call-template name="amount"><xsl:with-param name="node" select="."/></xsl:call-template></xsl:variable>
+      <xsl:variable name="amount" select="fmt:amount(.)"/>
       <xsl:choose>
         <xsl:when test="$summary">
           <tr>
             <th scope="row">
               <xsl:text>KDV TEVKİFAT</xsl:text>
               <xsl:if test="$rate">
-                <xsl:text> (%</xsl:text>
-                <xsl:call-template name="decimal"><xsl:with-param name="value" select="$rate"/></xsl:call-template>
-                <xsl:text>)</xsl:text>
+                <xsl:value-of select="concat(' (', fmt:percent($rate), ')')"/>
               </xsl:if>
             </th>
             <td><xsl:value-of select="$amount"/></td>
@@ -100,7 +98,7 @@
         </xsl:when>
         <xsl:otherwise>
           <p><xsl:value-of select="$amount"/></p>
-          <p class="cell-detail">TEVKİFAT<xsl:if test="$rate"><xsl:text> (%</xsl:text><xsl:call-template name="decimal"><xsl:with-param name="value" select="$rate"/></xsl:call-template><xsl:text>)</xsl:text></xsl:if></p>
+          <p class="cell-detail">TEVKİFAT<xsl:if test="$rate"><xsl:value-of select="concat(' (', fmt:percent($rate), ')')"/></xsl:if></p>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
@@ -122,9 +120,7 @@
                 <xsl:text> / </xsl:text>
               </xsl:if>
               <span class="field-label">SİPARİŞ TARİHİ: </span>
-              <xsl:call-template name="date">
-                <xsl:with-param name="value" select="cbc:IssueDate"/>
-              </xsl:call-template>
+              <xsl:value-of select="fmt:date(cbc:IssueDate)"/>
             </xsl:if>
           </p>
         </xsl:for-each>
@@ -148,7 +144,7 @@
         <xsl:for-each select="$due">
           <p class="note payment-due-date">
             <span class="field-label">SON ÖDEME TARİHİ: </span>
-            <xsl:call-template name="date"><xsl:with-param name="value" select="."/></xsl:call-template>
+            <xsl:value-of select="fmt:date(.)"/>
           </p>
         </xsl:for-each>
       </section>
@@ -165,11 +161,9 @@
     <xsl:choose>
       <xsl:when test="$currency = ('TRY', 'USD', 'EUR') and ($turkish or $plain)">
         <xsl:text>Cari Bakiye Bilgisi: </xsl:text>
-        <xsl:call-template name="number">
-          <xsl:with-param name="value" select="if ($turkish) then translate(translate($amount, '.', ''), ',', '.') else $amount"/>
-        </xsl:call-template>
+        <xsl:value-of select="fmt:number(if ($turkish) then translate(translate($amount, '.', ''), ',', '.') else $amount)"/>
         <xsl:text> </xsl:text>
-        <xsl:call-template name="currency-label"><xsl:with-param name="code" select="$currency"/></xsl:call-template>
+        <xsl:value-of select="fmt:currency($currency)"/>
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="."/></xsl:otherwise>
     </xsl:choose>
