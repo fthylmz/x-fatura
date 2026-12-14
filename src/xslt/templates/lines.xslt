@@ -62,10 +62,13 @@
         </xsl:for-each>
       </td>
       <td class="numeric">
-        <xsl:value-of select="fmt:number(cbc:InvoicedQuantity)"/>
-        <span class="cell-detail">
-          <xsl:value-of select="fmt:unit(cbc:InvoicedQuantity/@unitCode)"/>
-        </span>
+        <xsl:for-each select="cbc:InvoicedQuantity[normalize-space()]">
+          <xsl:value-of select="format-number(xs:decimal(.), $number-pattern)"/>
+          <xsl:variable name="code" select="@unitCode"/>
+          <span class="cell-detail">
+            <xsl:value-of select="($data/codes/units/unit[@code = $code], $code)[1]"/>
+          </span>
+        </xsl:for-each>
       </td>
       <td class="numeric">
         <xsl:value-of select="fmt:amount(cac:Price/cbc:PriceAmount)"/>
@@ -76,7 +79,7 @@
             <p><xsl:value-of select="fmt:amount(cbc:Amount)"/></p>
             <xsl:if test="normalize-space(cbc:MultiplierFactorNumeric)">
               <p class="cell-detail">
-                <xsl:value-of select="fmt:percent(xs:decimal(cbc:MultiplierFactorNumeric) * 100)"/>
+                <xsl:value-of select="concat('%', format-number(xs:decimal(cbc:MultiplierFactorNumeric) * 100, '0,####'))"/>
               </p>
             </xsl:if>
           </xsl:for-each>
@@ -88,7 +91,7 @@
           <p class="cell-detail">
             <xsl:call-template name="invoice-tax-name"><xsl:with-param name="scheme" select="cac:TaxCategory/cac:TaxScheme"/></xsl:call-template>
             <xsl:if test="normalize-space(cbc:Percent)">
-              <xsl:value-of select="concat(' (', fmt:percent(cbc:Percent), ')')"/>
+              <xsl:value-of select="concat(' (%', format-number(xs:decimal(cbc:Percent), '0,####'), ')')"/>
             </xsl:if>
           </p>
         </xsl:for-each>

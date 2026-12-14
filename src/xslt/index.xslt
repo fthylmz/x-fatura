@@ -14,7 +14,7 @@
   <xsl:include href="templates/summary.xslt"/>
   <xsl:include href="templates/footer.xslt"/>
 
-  <xsl:variable name="units" asset:href="src/data/ubl-tr-codes.xml"/>
+  <xsl:variable name="data" asset:href="src/data/ubl-tr-codes.xml"/>
 
   <xsl:variable name="despatch-references" select="/inv:Invoice/cac:DespatchDocumentReference[normalize-space(cbc:ID) or normalize-space(cbc:IssueDate)]"/>
   <xsl:variable name="line-discounts" select="/inv:Invoice/cac:InvoiceLine/cac:AllowanceCharge
