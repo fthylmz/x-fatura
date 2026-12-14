@@ -14,16 +14,12 @@
   <xsl:include href="templates/summary.xslt"/>
   <xsl:include href="templates/footer.xslt"/>
 
-  <xsl:variable name="document-css">
-    <build:text href="../styles/invoice.css"/>
-  </xsl:variable>
   <xsl:variable name="gib-logo-uri">
     <build:image name="gib" type="image/jpeg"/>
   </xsl:variable>
   <xsl:variable name="logo-uri">
     <build:image name="logo" type="image/png"/>
   </xsl:variable>
-  <xsl:variable name="qr-browser-library">/*&#10;<build:text href="../vendor/LICENSE"/>&#10;*/&#10;<build:text href="../vendor/qrcode.js"/></xsl:variable>
   <xsl:variable name="units">
     <build:xml href="../data/ubl-tr-codes.xml"/>
   </xsl:variable>
@@ -47,7 +43,7 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title><xsl:value-of select="('e-Fatura', cbc:ID[normalize-space()])" separator=" | "/></title>
-        <style type="text/css"><xsl:value-of select="$document-css"/></style>
+        <style><build:text href="../styles/invoice.css"/></style>
       </head>
       <body>
         <main class="document">
@@ -58,7 +54,7 @@
           <xsl:call-template name="summary"/>
           <xsl:call-template name="footer"/>
         </main>
-        <script type="text/javascript"><xsl:value-of select="$qr-browser-library"/></script>
+        <script>/*&#10;<build:text href="../vendor/LICENSE"/>&#10;*/&#10;<build:text href="../vendor/qrcode.js"/></script>
       </body>
     </html>
   </xsl:template>
