@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <units>
-  <unit code="C62" abbreviation="ADET"/>
-  <unit code="KGM" abbreviation="KG"/>
-  <unit code="LTR" abbreviation="LT"/>
-  <unit code="LM" abbreviation="LM" display="MTÜL"/>
-  <unit code="MTK" abbreviation="M2"/>
+  <unit code="C62">ADET</unit>
+  <unit code="KGM">KG</unit>
+  <unit code="GRM">GR</unit>
+  <unit code="PK">PAKET</unit>
+  <unit code="LTR">LT</unit>
+  <unit code="LM">MTÜL</unit>
+  <unit code="MTK">M²</unit>
+  <unit code="MTQ">M³</unit>
+  <unit code="TNE">TON</unit>
+  <unit code="HUR">SAAT</unit>
+  <unit code="DAY">GÜN</unit>
+  <unit code="MON">AY</unit>
+  <unit code="BX">KUTU</unit>
+  <unit code="NPL">KOLİ</unit>
 </units>
