@@ -93,7 +93,7 @@ async function render() {
     );
 
   const input = resolve(positionals[0]);
-  const stylesheet = resolve(values.xslt ?? "dist/invoice.xslt");
+  const stylesheet = resolve(values.xslt ?? "dist/e-fatura.xslt");
   const info = statSync(stylesheet, { throwIfNoEntry: false });
   if (!info?.isFile())
     throw new Error(

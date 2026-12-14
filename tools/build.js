@@ -26,25 +26,28 @@ function compile(file, output) {
   execFileSync(process.execPath, args, { stdio: "inherit" });
 }
 
+const baseUri = new URL("../", import.meta.url).href;
+const gib = "src/assets/gib.jpg";
+const logo = "local/logo.png";
 const images = {
-  gib: readFileSync("src/assets/gib.jpg", "base64"),
-  logo: existsSync("local/logo.png")
-    ? readFileSync("local/logo.png", "base64")
+  [gib]: `data:image/jpeg;base64,${readFileSync(gib, "base64")}`,
+  [logo]: existsSync(logo)
+    ? `data:image/png;base64,${readFileSync(logo, "base64")}`
     : "",
 };
 
 mkdirSync("dist", { recursive: true });
 const stage = mkdtempSync("dist/.build-");
 try {
-  const bundler = resolve(stage, "bundle.sef.json");
-  const invoice = resolve(stage, "invoice.xslt");
-  compile("tools/bundle.xslt", bundler);
+  const bundler = resolve(stage, "build.sef.json");
+  const invoice = resolve(stage, "e-fatura.xslt");
+  compile("tools/build.xslt", bundler);
 
   const { principalResult } = await SaxonJS.transform(
     {
       stylesheetFileName: bundler,
-      sourceFileName: resolve("src/xslt/invoice.xslt"),
-      stylesheetParams: { images, minify: values.minify },
+      sourceFileName: resolve("src/xslt/index.xslt"),
+      stylesheetParams: { "base-uri": baseUri, images, minify: values.minify },
       destination: "serialized",
     },
     "async",
@@ -56,8 +59,8 @@ try {
     : principalResult;
   writeFileSync(invoice, stylesheet);
   compile(invoice);
-  renameSync(invoice, "dist/invoice.xslt");
-  console.log("Built dist/invoice.xslt");
+  renameSync(invoice, "dist/e-fatura.xslt");
+  console.log("Built dist/e-fatura.xslt");
 } finally {
   rmSync(stage, { recursive: true, force: true });
 }
