@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:fmt="urn:x-fatura:formatting"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
   exclude-result-prefixes="#all">
@@ -24,7 +25,7 @@
       <xsl:for-each select="$party">
         <xsl:variable name="name" select="(cac:PartyName/cbc:Name[normalize-space()],
           string-join((cac:Person/cbc:FirstName, cac:Person/cbc:FamilyName)[normalize-space()], ' '))[1]"/>
-        <p class="party-name"><xsl:value-of select="translate($name, $display-lower, $display-upper)"/></p>
+        <p class="party-name"><xsl:value-of select="fmt:uppercase($name)"/></p>
         <xsl:for-each select="cac:Contact/cbc:ElectronicMail[normalize-space()]">
           <p class="party-email"><xsl:value-of select="."/></p>
         </xsl:for-each>
@@ -32,10 +33,10 @@
           <xsl:variable name="street" select="(cbc:StreetName, cbc:BuildingName, cbc:BuildingNumber, cac:AddressLine/cbc:Line)[normalize-space()]"/>
           <xsl:variable name="city" select="(cbc:CitySubdivisionName, cbc:CityName, cbc:PostalZone, cac:Country/cbc:Name)[normalize-space()]"/>
           <xsl:if test="$street">
-            <p class="address"><xsl:value-of select="translate(string-join($street, ' '), $display-lower, $display-upper)"/></p>
+            <p class="address"><xsl:value-of select="fmt:uppercase(string-join($street, ' '))"/></p>
           </xsl:if>
           <xsl:if test="$city">
-            <p class="address"><xsl:value-of select="translate(string-join($city, ' / '), $display-lower, $display-upper)"/></p>
+            <p class="address"><xsl:value-of select="fmt:uppercase(string-join($city, ' / '))"/></p>
           </xsl:if>
         </xsl:for-each>
         <div class="party-details">
@@ -52,15 +53,12 @@
               <xsl:for-each select="$offices">
                 <xsl:if test="$tax-ids or position() gt 1"><xsl:text> · </xsl:text></xsl:if>
                 <span class="field-label">VD: </span>
-                <xsl:value-of select="translate(., $display-lower, $display-upper)"/>
+                <xsl:value-of select="fmt:uppercase(.)"/>
               </xsl:for-each>
             </p>
           </xsl:if>
           <xsl:for-each select="$ids[@schemeID = 'MERSISNO']">
-            <xsl:call-template name="field">
-              <xsl:with-param name="label" select="'MERSİS NO'"/>
-              <xsl:with-param name="value" select="."/>
-            </xsl:call-template>
+            <p class="detail"><span class="field-label">MERSİS NO: </span><xsl:value-of select="."/></p>
           </xsl:for-each>
         </div>
       </xsl:for-each>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-  xmlns:build="urn:x-fatura:build"
+  xmlns:asset="urn:x-fatura:asset"
   xmlns:inv="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
@@ -14,15 +14,7 @@
   <xsl:include href="templates/summary.xslt"/>
   <xsl:include href="templates/footer.xslt"/>
 
-  <xsl:variable name="gib-logo-uri">
-    <build:image name="gib" type="image/jpeg"/>
-  </xsl:variable>
-  <xsl:variable name="logo-uri">
-    <build:image name="logo" type="image/png"/>
-  </xsl:variable>
-  <xsl:variable name="units">
-    <build:xml href="../data/ubl-tr-codes.xml"/>
-  </xsl:variable>
+  <xsl:variable name="data" asset:href="src/data/ubl-tr-codes.xml"/>
 
   <xsl:variable name="despatch-references" select="/inv:Invoice/cac:DespatchDocumentReference[normalize-space(cbc:ID) or normalize-space(cbc:IssueDate)]"/>
   <xsl:variable name="line-discounts" select="/inv:Invoice/cac:InvoiceLine/cac:AllowanceCharge
@@ -43,7 +35,7 @@
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title><xsl:value-of select="('e-Fatura', cbc:ID[normalize-space()])" separator=" | "/></title>
-        <style><build:text href="../styles/invoice.css"/></style>
+        <style asset:href="src/styles/invoice.css"/>
       </head>
       <body>
         <main class="document">
@@ -54,7 +46,7 @@
           <xsl:call-template name="summary"/>
           <xsl:call-template name="footer"/>
         </main>
-        <script>/*&#10;<build:text href="../vendor/LICENSE"/>&#10;*/&#10;<build:text href="../vendor/qrcode.js"/></script>
+        <script asset:href="src/vendor/qrcode.js"/>
       </body>
     </html>
   </xsl:template>

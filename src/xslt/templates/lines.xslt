@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+  xmlns:fmt="urn:x-fatura:formatting"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
   exclude-result-prefixes="#all">
@@ -60,29 +62,24 @@
         </xsl:for-each>
       </td>
       <td class="numeric">
-        <xsl:call-template name="number">
-          <xsl:with-param name="value" select="cbc:InvoicedQuantity"/>
-        </xsl:call-template>
-        <span class="cell-detail">
-          <xsl:call-template name="unit-label">
-            <xsl:with-param name="code" select="cbc:InvoicedQuantity/@unitCode"/>
-          </xsl:call-template>
-        </span>
+        <xsl:for-each select="cbc:InvoicedQuantity[normalize-space()]">
+          <xsl:value-of select="format-number(xs:decimal(.), $number-pattern)"/>
+          <xsl:variable name="code" select="@unitCode"/>
+          <span class="cell-detail">
+            <xsl:value-of select="($data/codes/units/unit[@code = $code], $code)[1]"/>
+          </span>
+        </xsl:for-each>
       </td>
       <td class="numeric">
-        <xsl:call-template name="amount">
-          <xsl:with-param name="node" select="cac:Price/cbc:PriceAmount"/>
-        </xsl:call-template>
+        <xsl:value-of select="fmt:amount(cac:Price/cbc:PriceAmount)"/>
       </td>
       <xsl:if test="$line-discounts">
         <td class="numeric line-discount">
           <xsl:for-each select="cac:AllowanceCharge intersect $line-discounts">
-            <p><xsl:call-template name="amount"><xsl:with-param name="node" select="cbc:Amount"/></xsl:call-template></p>
+            <p><xsl:value-of select="fmt:amount(cbc:Amount)"/></p>
             <xsl:if test="normalize-space(cbc:MultiplierFactorNumeric)">
               <p class="cell-detail">
-                <xsl:call-template name="discount-rate">
-                  <xsl:with-param name="value" select="cbc:MultiplierFactorNumeric"/>
-                </xsl:call-template>
+                <xsl:value-of select="concat('%', format-number(xs:decimal(cbc:MultiplierFactorNumeric) * 100, '0,####'))"/>
               </p>
             </xsl:if>
           </xsl:for-each>
@@ -90,28 +87,18 @@
       </xsl:if>
       <td class="numeric">
         <xsl:for-each select="cac:TaxTotal/cac:TaxSubtotal">
-          <p>
-            <xsl:call-template name="amount">
-              <xsl:with-param name="node" select="cbc:TaxAmount"/>
-            </xsl:call-template>
-          </p>
+          <p><xsl:value-of select="fmt:amount(cbc:TaxAmount)"/></p>
           <p class="cell-detail">
             <xsl:call-template name="invoice-tax-name"><xsl:with-param name="scheme" select="cac:TaxCategory/cac:TaxScheme"/></xsl:call-template>
             <xsl:if test="normalize-space(cbc:Percent)">
-              <xsl:text> (%</xsl:text>
-              <xsl:call-template name="decimal">
-                <xsl:with-param name="value" select="cbc:Percent"/>
-              </xsl:call-template>
-              <xsl:text>)</xsl:text>
+              <xsl:value-of select="concat(' (%', format-number(xs:decimal(cbc:Percent), '0,####'), ')')"/>
             </xsl:if>
           </p>
         </xsl:for-each>
         <xsl:apply-templates select="cac:WithholdingTaxTotal" mode="withholding"/>
       </td>
       <td class="numeric">
-        <xsl:call-template name="amount">
-          <xsl:with-param name="node" select="cbc:LineExtensionAmount"/>
-        </xsl:call-template>
+        <xsl:value-of select="fmt:amount(cbc:LineExtensionAmount)"/>
       </td>
     </tr>
   </xsl:template>
