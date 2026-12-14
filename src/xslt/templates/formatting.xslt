@@ -22,7 +22,6 @@
   <!-- Group only the whole part. Pad the fraction without rounding source digits. -->
   <xsl:template name="number">
     <xsl:param name="value"/>
-    <xsl:param name="places" select="2"/>
     <xsl:variable name="raw" select="normalize-space($value)"/>
     <xsl:choose>
       <xsl:when test="$raw castable as xs:decimal">
@@ -34,7 +33,7 @@
         </xsl:if>
         <xsl:value-of select="format-number(xs:integer(concat('0', $whole)), '#.##0', 'tr')"/>
         <xsl:text>,</xsl:text>
-        <xsl:value-of select="concat($fraction, substring('0000', 1, $places - string-length($fraction)))"/>
+        <xsl:value-of select="concat($fraction, substring('00', 1, 2 - string-length($fraction)))"/>
       </xsl:when>
       <xsl:otherwise><xsl:value-of select="$value"/></xsl:otherwise>
     </xsl:choose>
@@ -52,10 +51,16 @@
 
   <xsl:template name="amount">
     <xsl:param name="node"/>
-    <xsl:call-template name="number">
-      <xsl:with-param name="value" select="$node"/>
-      <xsl:with-param name="places" select="if ($node/self::cbc:PriceAmount) then 4 else 2"/>
-    </xsl:call-template>
+    <xsl:choose>
+      <xsl:when test="$node/self::cbc:PriceAmount[normalize-space()]">
+        <xsl:value-of select="format-number(xs:decimal($node), '#.##0,00', 'tr')"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="number">
+          <xsl:with-param name="value" select="$node"/>
+        </xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
     <xsl:if test="normalize-space($node) and normalize-space($node/@currencyID)">
       <xsl:text> </xsl:text>
       <xsl:call-template name="currency-label">
