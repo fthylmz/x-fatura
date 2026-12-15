@@ -12,7 +12,6 @@ body {
 }
 
 p,
-h1,
 h2 {
   margin: 0;
 }
@@ -58,10 +57,14 @@ h2 {
   width: 40%;
 }
 
-.brand-logo {
-  width: 140px;
+.brand img,
+.authority-brand img {
   display: block;
   height: auto;
+}
+
+.brand img {
+  width: 140px;
 }
 
 .authority-brand {
@@ -69,15 +72,15 @@ h2 {
   text-align: center;
 }
 
-.gib-logo {
+.authority-brand img {
   width: 87px;
-  display: block;
-  height: auto;
   margin: 0 auto;
 }
 
-.document-title {
+.document-header h1 {
   margin: 2mm 0 0;
+  font-size: 9pt;
+  font-weight: 400;
 }
 
 .header-qr {
@@ -85,17 +88,10 @@ h2 {
   text-align: right;
 }
 
-.invoice-qr {
-  display: block;
+#invoice-qr {
   width: 140px;
   height: 140px;
   margin-left: auto;
-}
-
-h1 {
-  font-size: 9pt;
-  margin: 3px 0;
-  font-weight: 400;
 }
 
 .eyebrow {
