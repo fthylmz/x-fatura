@@ -157,6 +157,7 @@ h2 {
   border-bottom: 1px solid #dce0e2;
 }
 
+.document-identifiers,
 .metadata-fields {
   display: table;
   table-layout: fixed;
@@ -164,28 +165,24 @@ h2 {
 }
 
 .document-identifiers {
-  display: table;
-  table-layout: fixed;
-  width: 100%;
   padding: 2mm 0;
   border-bottom: 1px solid #dce0e2;
 }
 
-.document-customization,
-.document-scenario,
-.document-uuid {
+.document-identifiers > p {
   display: table-cell;
   vertical-align: middle;
   font-size: 8pt;
-}
-
-.document-customization {
   width: 40%;
 }
 
-.document-scenario {
+.document-identifiers > p:nth-child(2) {
   width: 20%;
   text-align: center;
+}
+
+.document-identifiers > p:last-child {
+  text-align: right;
 }
 
 .metadata-cell {
@@ -420,11 +417,6 @@ caption {
   white-space: normal;
   margin-top: 0;
   text-align: left;
-}
-
-.document-uuid {
-  width: 40%;
-  text-align: right;
 }
 
 .document-legal {

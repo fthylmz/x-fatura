@@ -7,13 +7,13 @@
   <xsl:template name="metadata">
     <div class="document-metadata">
       <div class="document-identifiers">
-        <p class="document-customization">
+        <p>
           <span class="field-label">ÖZELLEŞTİRME NO: </span><xsl:value-of select="cbc:CustomizationID"/>
         </p>
-        <p class="document-scenario">
+        <p>
           <span class="field-label">SENARYO: </span><xsl:value-of select="cbc:ProfileID"/>
         </p>
-        <p class="document-uuid">
+        <p>
           <span class="field-label">ETTN: </span><xsl:value-of select="cbc:UUID"/>
         </p>
       </div>
