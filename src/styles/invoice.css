@@ -101,12 +101,6 @@ h2 {
   letter-spacing: 0.5px;
 }
 
-.document-number,
-.document-date {
-  font-size: 10pt;
-  font-weight: 700;
-}
-
 .document-parties {
   display: table;
   width: 100%;
@@ -157,6 +151,28 @@ h2 {
   border-bottom: 1px solid #dce0e2;
 }
 
+.document-references {
+  border-top: 1px solid #dce0e2;
+  padding: 1.5mm 0 0.5mm;
+  text-align: left;
+  font-size: 8pt;
+}
+
+.document-references > p,
+.reference-field {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.document-references > p {
+  padding-bottom: 1mm;
+}
+
+.reference-field {
+  padding-right: 3mm;
+}
+
 .document-identifiers,
 .metadata-fields {
   display: table;
@@ -185,15 +201,35 @@ h2 {
   text-align: right;
 }
 
-.metadata-cell {
+.metadata-fields > div {
   display: table-cell;
   vertical-align: top;
+  width: 30%;
   padding: 2mm 2mm 2mm 0;
   font-size: 9pt;
 }
 
-.metadata-cell .eyebrow {
+.metadata-fields > div:nth-child(3) {
+  width: 25%;
+}
+
+.metadata-fields > div:last-child {
+  width: 15%;
+  padding-right: 0;
+}
+
+.metadata-fields .eyebrow {
   margin-bottom: 1mm;
+}
+
+.metadata-primary {
+  font-size: 10pt;
+  font-weight: 700;
+}
+
+.issue-time {
+  font-size: 8pt;
+  font-weight: 400;
 }
 
 .document-lines {
@@ -431,45 +467,4 @@ caption {
 
 .bank-label {
   font-weight: 700;
-}
-
-.issue-time {
-  display: inline;
-  font-size: 8pt;
-  font-weight: 400;
-}
-
-.metadata-cell:first-child,
-.metadata-cell:nth-child(2) {
-  width: 30%;
-}
-
-.metadata-cell:nth-child(3) {
-  width: 25%;
-}
-
-.metadata-cell:last-child {
-  width: 15%;
-  padding-right: 0;
-}
-
-.document-references {
-  border-top: 1px solid #dce0e2;
-  padding: 1.5mm 0 0.5mm;
-  text-align: left;
-  font-size: 8pt;
-}
-
-.document-reference {
-  display: inline-block;
-  max-width: 100%;
-  vertical-align: top;
-  padding-bottom: 1mm;
-}
-
-.reference-field {
-  display: inline-block;
-  max-width: 100%;
-  vertical-align: top;
-  padding-right: 3mm;
 }
