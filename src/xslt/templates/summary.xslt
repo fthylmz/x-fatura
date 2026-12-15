@@ -2,6 +2,7 @@
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   xmlns:xs="http://www.w3.org/2001/XMLSchema"
   xmlns:fmt="urn:x-fatura:formatting"
+  xmlns:inv="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
   exclude-result-prefixes="#all">
@@ -28,9 +29,7 @@
                 <xsl:apply-templates select="cac:TaxTotal/cbc:TaxAmount" mode="total"/>
               </xsl:if>
               <xsl:apply-templates select="$totals/cbc:TaxInclusiveAmount" mode="total"/>
-              <xsl:apply-templates select="cac:WithholdingTaxTotal" mode="withholding">
-                <xsl:with-param name="summary" select="true()"/>
-              </xsl:apply-templates>
+              <xsl:apply-templates select="cac:WithholdingTaxTotal"/>
               <xsl:apply-templates select="$totals/cbc:PayableAmount" mode="total"/>
             </tbody>
           </table>
@@ -49,10 +48,7 @@
             <xsl:when test="self::cbc:AllowanceTotalAmount">İSKONTO</xsl:when>
             <xsl:when test="self::cbc:TaxExclusiveAmount">ARA TOPLAM</xsl:when>
             <xsl:when test="parent::cac:TaxSubtotal">
-              <xsl:call-template name="invoice-tax-name">
-                <xsl:with-param name="scheme" select="../cac:TaxCategory/cac:TaxScheme"/>
-                <xsl:with-param name="uppercase" select="true()"/>
-              </xsl:call-template>
+              <xsl:value-of select="fmt:uppercase(fmt:tax-name(../cac:TaxCategory/cac:TaxScheme))"/>
               <xsl:if test="normalize-space(../cbc:Percent)">
                 <xsl:value-of select="concat(' %', format-number(xs:decimal(../cbc:Percent), '0,####'))"/>
               </xsl:if>
@@ -68,38 +64,16 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template name="invoice-tax-name">
-    <xsl:param name="scheme"/>
-    <xsl:param name="uppercase" select="false()"/>
-    <xsl:choose>
-      <xsl:when test="normalize-space($scheme/cbc:TaxTypeCode) = '0015'">KDV</xsl:when>
-      <xsl:when test="$uppercase"><xsl:value-of select="fmt:uppercase($scheme/cbc:Name)"/></xsl:when>
-      <xsl:otherwise><xsl:value-of select="$scheme/cbc:Name"/></xsl:otherwise>
-    </xsl:choose>
-  </xsl:template>
-
-  <xsl:template match="cac:WithholdingTaxTotal" mode="withholding">
-    <xsl:param name="summary" select="false()"/>
+  <xsl:template match="inv:Invoice/cac:WithholdingTaxTotal">
     <xsl:variable name="total" select="cbc:TaxAmount[normalize-space()]"/>
-    <xsl:variable name="subtotals" select="cac:TaxSubtotal/cbc:TaxAmount[normalize-space()]"/>
-    <xsl:for-each select="if (($summary and $total) or not($subtotals)) then $total else $subtotals">
-      <xsl:variable name="rate" select="(../self::cac:TaxSubtotal/cbc:Percent | ../self::cac:WithholdingTaxTotal[count(cac:TaxSubtotal) = 1]/cac:TaxSubtotal/cbc:Percent)[normalize-space()]"/>
-      <xsl:variable name="rate-label" select="if ($rate) then concat(' (%', format-number(xs:decimal($rate), '0,####'), ')') else ''"/>
-      <xsl:variable name="amount" select="fmt:amount(.)"/>
-      <xsl:choose>
-        <xsl:when test="$summary">
-          <tr>
-            <th scope="row">
-              <xsl:text>KDV TEVKİFAT</xsl:text><xsl:value-of select="$rate-label"/>
-            </th>
-            <td><xsl:value-of select="$amount"/></td>
-          </tr>
-        </xsl:when>
-        <xsl:otherwise>
-          <p><xsl:value-of select="$amount"/></p>
-          <p class="cell-detail">TEVKİFAT<xsl:value-of select="$rate-label"/></p>
-        </xsl:otherwise>
-      </xsl:choose>
+    <xsl:for-each select="if ($total) then $total else cac:TaxSubtotal/cbc:TaxAmount[normalize-space()]">
+      <tr>
+        <th scope="row">
+          <xsl:text>KDV TEVKİFAT</xsl:text>
+          <xsl:apply-templates select="../cbc:Percent | ../cac:TaxSubtotal[last() = 1]/cbc:Percent"/>
+        </th>
+        <td><xsl:value-of select="fmt:amount(.)"/></td>
+      </tr>
     </xsl:for-each>
   </xsl:template>
 

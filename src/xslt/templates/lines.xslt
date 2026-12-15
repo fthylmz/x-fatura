@@ -10,7 +10,7 @@
       <caption>MAL / HİZMET BİLGİLERİ</caption>
       <colgroup>
         <col class="col-index"/>
-        <col class="{if ($line-discounts) then 'col-description-discount' else 'col-description'}"/>
+        <col/>
         <col class="col-quantity"/>
         <col class="col-price"/>
         <xsl:if test="$line-discounts"><col class="col-discount"/></xsl:if>
@@ -29,35 +29,29 @@
         </tr>
       </thead>
       <tbody>
-        <xsl:apply-templates select="cac:InvoiceLine" mode="invoice-row"/>
+        <xsl:apply-templates select="cac:InvoiceLine"/>
       </tbody>
     </table>
   </xsl:template>
-  <xsl:template match="cac:InvoiceLine" mode="invoice-row">
+  <xsl:template match="cac:InvoiceLine">
     <tr>
-      <td class="row-index">
+      <td>
         <xsl:value-of select="cbc:ID"/>
       </td>
       <td>
         <p class="item-name">
           <xsl:value-of select="cac:Item/cbc:Name"/>
         </p>
-        <xsl:if test="cac:Item/cac:SellersItemIdentification/cbc:ID">
-          <p class="item-code">
-            <xsl:value-of select="cac:Item/cac:SellersItemIdentification/cbc:ID"/>
-          </p>
-        </xsl:if>
-        <xsl:for-each select="cbc:Note | cac:Item/cbc:Description">
+        <xsl:for-each select="(cbc:Note | cac:Item/cbc:Description)[normalize-space()]">
           <p class="line-note">
             <xsl:value-of select="."/>
           </p>
         </xsl:for-each>
-        <xsl:variable name="withholding" select="cac:WithholdingTaxTotal"/>
-        <xsl:variable name="descriptions" select="$withholding/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme[cbc:TaxTypeCode[normalize-space()] or cbc:Name[normalize-space()]]"/>
-        <xsl:for-each select="$descriptions">
+        <xsl:for-each select="cac:WithholdingTaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme
+          [cbc:TaxTypeCode[normalize-space()] or cbc:Name[normalize-space()]]">
           <p class="cell-detail">
             <xsl:text>TEVKİFAT SEBEBİ: </xsl:text>
-            <xsl:value-of select="for $part in (cbc:TaxTypeCode, cbc:Name)[normalize-space()] return normalize-space($part)" separator=" — "/>
+            <xsl:value-of select="(cbc:TaxTypeCode, cbc:Name)[normalize-space()]" separator=" — "/>
           </p>
         </xsl:for-each>
       </td>
@@ -74,7 +68,7 @@
         <xsl:value-of select="fmt:amount(cac:Price/cbc:PriceAmount)"/>
       </td>
       <xsl:if test="$line-discounts">
-        <td class="numeric line-discount">
+        <td class="numeric">
           <xsl:for-each select="cac:AllowanceCharge intersect $line-discounts">
             <p><xsl:value-of select="fmt:amount(cbc:Amount)"/></p>
             <xsl:if test="normalize-space(cbc:MultiplierFactorNumeric)">
@@ -89,17 +83,26 @@
         <xsl:for-each select="cac:TaxTotal/cac:TaxSubtotal">
           <p><xsl:value-of select="fmt:amount(cbc:TaxAmount)"/></p>
           <p class="cell-detail">
-            <xsl:call-template name="invoice-tax-name"><xsl:with-param name="scheme" select="cac:TaxCategory/cac:TaxScheme"/></xsl:call-template>
-            <xsl:if test="normalize-space(cbc:Percent)">
-              <xsl:value-of select="concat(' (%', format-number(xs:decimal(cbc:Percent), '0,####'), ')')"/>
-            </xsl:if>
+            <xsl:value-of select="fmt:tax-name(cac:TaxCategory/cac:TaxScheme)"/>
+            <xsl:apply-templates select="cbc:Percent"/>
           </p>
         </xsl:for-each>
-        <xsl:apply-templates select="cac:WithholdingTaxTotal" mode="withholding"/>
+        <xsl:apply-templates select="cac:WithholdingTaxTotal"/>
       </td>
       <td class="numeric">
         <xsl:value-of select="fmt:amount(cbc:LineExtensionAmount)"/>
       </td>
     </tr>
+  </xsl:template>
+
+  <xsl:template match="cac:InvoiceLine/cac:WithholdingTaxTotal">
+    <xsl:variable name="subtotals" select="cac:TaxSubtotal/cbc:TaxAmount[normalize-space()]"/>
+    <xsl:for-each select="if ($subtotals) then $subtotals else cbc:TaxAmount[normalize-space()]">
+      <p><xsl:value-of select="fmt:amount(.)"/></p>
+      <p class="cell-detail">
+        <xsl:text>TEVKİFAT</xsl:text>
+        <xsl:apply-templates select="../cbc:Percent | ../cac:TaxSubtotal[last() = 1]/cbc:Percent"/>
+      </p>
+    </xsl:for-each>
   </xsl:template>
 </xsl:stylesheet>

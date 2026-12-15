@@ -265,14 +265,6 @@ caption {
   width: 4%;
 }
 
-.col-description {
-  width: 44%;
-}
-
-.col-description-discount {
-  width: 34%;
-}
-
 .col-discount {
   width: 10%;
 }
@@ -298,22 +290,14 @@ caption {
   text-align: right;
 }
 
-.row-index {
-  color: #59636a;
-}
-
 .item-name {
   font-weight: 700;
 }
 
-.item-code,
 .cell-detail {
   display: block;
   color: #59636a;
   margin-top: 1mm;
-}
-
-.cell-detail {
   font-size: 8pt;
 }
 
@@ -392,6 +376,10 @@ caption {
   border-top: 2px solid #d02d1e;
   font-weight: 700;
   font-size: 12pt;
+}
+
+.document-lines td:first-child {
+  color: #59636a;
 }
 
 .note {
