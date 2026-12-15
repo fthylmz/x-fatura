@@ -119,6 +119,8 @@ h2 {
   width: 50%;
   padding-right: 3mm;
   vertical-align: top;
+  font-size: 9pt;
+  line-height: 1.2;
 }
 
 .document-party + .document-party {
@@ -127,16 +129,15 @@ h2 {
   border-left: 1px solid #dce0e2;
 }
 
+.document-party .eyebrow,
+.party-name {
+  line-height: 1.3;
+}
+
 .party-name {
   margin: 0.5mm 0;
   font-size: 11pt;
   font-weight: 700;
-}
-
-.address,
-.party-email {
-  font-size: 9pt;
-  line-height: 1.2;
 }
 
 .party-email {
@@ -145,12 +146,6 @@ h2 {
 
 .party-details {
   margin-top: 1mm;
-  font-size: 9pt;
-  line-height: 1.2;
-}
-
-.detail {
-  margin: 0;
 }
 
 .field-label {
