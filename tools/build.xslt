@@ -6,18 +6,16 @@
   <xsl:output method="xml" encoding="UTF-8" indent="no"/>
   <xsl:strip-space elements="xsl:variable"/>
   <xsl:mode on-no-match="shallow-copy"/>
-  <xsl:mode name="data" on-no-match="shallow-copy"/>
   <xsl:param name="base-uri" as="xs:string" required="yes"/>
-  <xsl:param name="images" as="map(*)" required="yes"/>
   <xsl:param name="minify" as="xs:boolean" select="false()"/>
 
-  <xsl:template match="comment()" mode="#all">
+  <xsl:template match="comment()">
     <xsl:if test="not($minify)">
       <xsl:copy/>
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="text()[not(normalize-space())]" mode="#all">
+  <xsl:template match="text()[not(normalize-space())]">
     <xsl:if test="not($minify) or parent::xsl:text or ancestor::*[@xml:space][1]/@xml:space = 'preserve'">
       <xsl:copy/>
     </xsl:if>
@@ -68,15 +66,21 @@
   </xsl:template>
 
   <xsl:template match="xsl:variable/@asset:href">
-    <xsl:apply-templates select="doc(resolve-uri(., $base-uri))/*" mode="data"/>
+    <xsl:variable name="data" select="doc(resolve-uri(., $base-uri))/*"/>
+    <xsl:choose>
+      <xsl:when test="$minify">
+        <xsl:apply-templates select="$data"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:copy-of select="$data"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="img[@asset:href]">
-    <xsl:variable name="src" as="xs:string" select="$images(string(@asset:href))"/>
-    <xsl:if test="$src ne ''">
-      <img src="{$src}">
-        <xsl:copy-of select="@* except @asset:href"/>
-      </img>
+  <xsl:template match="svg[@asset:href]">
+    <xsl:variable name="uri" select="resolve-uri(@asset:href, $base-uri)"/>
+    <xsl:if test="not(starts-with(@asset:href, 'local/')) or unparsed-text-available($uri)">
+      <xsl:copy-of select="doc($uri)/*"/>
     </xsl:if>
   </xsl:template>
 

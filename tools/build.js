@@ -1,9 +1,7 @@
 import { execFileSync } from "node:child_process";
 import {
-  existsSync,
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   renameSync,
   rmSync,
   writeFileSync,
@@ -27,14 +25,6 @@ function compile(file, output) {
 }
 
 const baseUri = new URL("../", import.meta.url).href;
-const gib = "src/assets/gib.jpg";
-const logo = "local/logo.png";
-const images = {
-  [gib]: `data:image/jpeg;base64,${readFileSync(gib, "base64")}`,
-  [logo]: existsSync(logo)
-    ? `data:image/png;base64,${readFileSync(logo, "base64")}`
-    : "",
-};
 
 mkdirSync("dist", { recursive: true });
 const stage = mkdtempSync("dist/.build-");
@@ -47,7 +37,7 @@ try {
     {
       stylesheetFileName: bundler,
       sourceFileName: resolve("src/xslt/index.xslt"),
-      stylesheetParams: { "base-uri": baseUri, images, minify: values.minify },
+      stylesheetParams: { "base-uri": baseUri, minify: values.minify },
       destination: "serialized",
     },
     "async",

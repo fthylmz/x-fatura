@@ -6,14 +6,14 @@
       <div class="brand">
         <div class="header-mark">
           <div class="header-mark-content">
-            <img asset:href="local/logo.png" alt="Firma logosu"/>
+            <svg asset:href="local/logo.svg"/>
           </div>
         </div>
       </div>
       <div class="authority-brand">
         <div class="header-mark">
           <div class="header-mark-content">
-            <img asset:href="src/assets/gib.jpg" alt="Gelir İdaresi Başkanlığı"/>
+            <svg asset:href="src/assets/gib.svg"/>
           </div>
         </div>
         <h1>E-FATURA</h1>

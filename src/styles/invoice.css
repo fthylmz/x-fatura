@@ -57,14 +57,14 @@ h2 {
   width: 40%;
 }
 
-.brand img,
-.authority-brand img {
+.brand svg,
+.authority-brand svg {
   display: block;
-  height: auto;
 }
 
-.brand img {
+.brand svg {
   width: 140px;
+  height: 64px;
 }
 
 .authority-brand {
@@ -72,8 +72,9 @@ h2 {
   text-align: center;
 }
 
-.authority-brand img {
+.authority-brand svg {
   width: 87px;
+  height: 87px;
   margin: 0 auto;
 }
 
