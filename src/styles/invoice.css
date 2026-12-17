@@ -343,8 +343,7 @@ caption {
   margin-bottom: 2mm;
 }
 
-.document-notes .eyebrow,
-.document-orders .eyebrow {
+.document-context .eyebrow {
   font-weight: 700;
 }
 
