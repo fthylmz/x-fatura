@@ -47,7 +47,7 @@ function renderHtml(input, stylesheet, file) {
   execFileSync(
     process.execPath,
     [cli, `-s:${input}`, `-xsl:${stylesheet}`, `-o:${file}`],
-    { stdio: "inherit" },
+    { stdio: ["inherit", process.stderr, "inherit"] },
   );
 }
 
@@ -125,10 +125,10 @@ async function render() {
     if (values.viewer) prepareViewerXml(invoice, stylesheet, file);
     else renderHtml(input, stylesheet, file);
     renameSync(file, output);
-    console.log(`Rendered ${output}`);
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }
+  console.log(resolve(output));
 }
 
 render().catch((error) => {
