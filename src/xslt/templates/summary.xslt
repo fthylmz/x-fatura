@@ -2,14 +2,43 @@
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   xmlns:xs="http://www.w3.org/2001/XMLSchema"
   xmlns:fmt="urn:x-fatura:formatting"
+  xmlns:inv="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
   exclude-result-prefixes="#all">
   <xsl:template name="summary">
     <div class="document-closing">
       <div class="document-context">
-        <xsl:call-template name="invoice-orders"/>
-        <xsl:call-template name="invoice-notes"/>
+        <xsl:for-each select="cac:OrderReference[normalize-space(cbc:ID)]">
+          <section class="document-orders">
+            <h2 class="eyebrow">SİPARİŞ BİLGİLERİ</h2>
+            <p class="note">
+              <span class="field-label">SİPARİŞ NO: </span>
+              <xsl:value-of select="cbc:ID"/>
+              <xsl:if test="normalize-space(cbc:IssueDate)">
+                <xsl:text> / </xsl:text>
+                <span class="field-label">SİPARİŞ TARİHİ: </span>
+                <xsl:value-of select="format-date(xs:date(cbc:IssueDate), $date-pattern)"/>
+              </xsl:if>
+            </p>
+          </section>
+        </xsl:for-each>
+        <xsl:variable name="notes" select="cbc:Note[normalize-space()]"/>
+        <xsl:variable name="due" select="cac:PaymentTerms/cbc:PaymentDueDate[normalize-space()][xs:date(.) ne xs:date(current()/cbc:IssueDate)]"/>
+        <xsl:if test="$notes or $due">
+          <section class="document-notes">
+            <h2 class="eyebrow">NOTLAR</h2>
+            <xsl:for-each select="$notes">
+              <p class="note"><xsl:value-of select="."/></p>
+            </xsl:for-each>
+            <xsl:for-each select="$due">
+              <p class="note">
+                <span class="field-label">SON ÖDEME TARİHİ: </span>
+                <xsl:value-of select="format-date(xs:date(.), $date-pattern)"/>
+              </p>
+            </xsl:for-each>
+          </section>
+        </xsl:if>
       </div>
       <div class="document-summary">
         <div class="totals-frame">
@@ -17,21 +46,59 @@
             <caption>TUTAR ÖZETİ</caption>
             <tbody>
               <xsl:variable name="totals" select="cac:LegalMonetaryTotal"/>
-              <xsl:variable name="discount" select="$totals/cbc:AllowanceTotalAmount[normalize-space() and number(.) != 0]"/>
-              <xsl:apply-templates select="$totals/cbc:LineExtensionAmount" mode="total"/>
-              <xsl:if test="$discount or $line-discounts">
-                <xsl:apply-templates select="$discount" mode="total"/>
-                <xsl:apply-templates select="$totals/cbc:TaxExclusiveAmount" mode="total"/>
+              <xsl:variable name="discount" select="$totals/cbc:AllowanceTotalAmount[normalize-space()][xs:decimal(.) ne 0]"/>
+              <xsl:variable name="taxes" select="cac:TaxTotal/cac:TaxSubtotal"/>
+              <xsl:for-each select="$totals/cbc:LineExtensionAmount[normalize-space()]">
+                <tr>
+                  <th scope="row">MAL/HİZMET TOPLAMI</th>
+                  <td><xsl:value-of select="fmt:amount(.)"/></td>
+                </tr>
+              </xsl:for-each>
+              <xsl:if test="$discount">
+                <tr>
+                  <th scope="row">İSKONTO</th>
+                  <td><xsl:value-of select="fmt:amount($discount)"/></td>
+                </tr>
+                <xsl:for-each select="$totals/cbc:TaxExclusiveAmount[normalize-space()]">
+                  <tr>
+                    <th scope="row">ARA TOPLAM</th>
+                    <td><xsl:value-of select="fmt:amount(.)"/></td>
+                  </tr>
+                </xsl:for-each>
               </xsl:if>
-              <xsl:apply-templates select="cac:TaxTotal/cac:TaxSubtotal/cbc:TaxAmount" mode="total"/>
-              <xsl:if test="count(cac:TaxTotal/cac:TaxSubtotal) != 1">
-                <xsl:apply-templates select="cac:TaxTotal/cbc:TaxAmount" mode="total"/>
+              <xsl:for-each select="$taxes[normalize-space(cbc:TaxAmount)]">
+                <tr>
+                  <th scope="row">
+                    <xsl:value-of select="fmt:uppercase(fmt:tax-name(cac:TaxCategory/cac:TaxScheme))"/>
+                    <xsl:if test="normalize-space(cbc:Percent)">
+                      <xsl:value-of select="concat(' %', format-number(xs:decimal(cbc:Percent), '0,####'))"/>
+                    </xsl:if>
+                    <xsl:text> TUTARI</xsl:text>
+                  </th>
+                  <td><xsl:value-of select="fmt:amount(cbc:TaxAmount)"/></td>
+                </tr>
+              </xsl:for-each>
+              <xsl:if test="count($taxes) ne 1">
+                <xsl:for-each select="cac:TaxTotal/cbc:TaxAmount[normalize-space()]">
+                  <tr>
+                    <th scope="row">VERGİ TOPLAMI</th>
+                    <td><xsl:value-of select="fmt:amount(.)"/></td>
+                  </tr>
+                </xsl:for-each>
               </xsl:if>
-              <xsl:apply-templates select="$totals/cbc:TaxInclusiveAmount" mode="total"/>
-              <xsl:apply-templates select="cac:WithholdingTaxTotal" mode="withholding">
-                <xsl:with-param name="summary" select="true()"/>
-              </xsl:apply-templates>
-              <xsl:apply-templates select="$totals/cbc:PayableAmount" mode="total"/>
+              <xsl:for-each select="$totals/cbc:TaxInclusiveAmount[normalize-space()]">
+                <tr>
+                  <th scope="row">VERGİLER DAHİL TUTAR</th>
+                  <td><xsl:value-of select="fmt:amount(.)"/></td>
+                </tr>
+              </xsl:for-each>
+              <xsl:apply-templates select="cac:WithholdingTaxTotal"/>
+              <xsl:for-each select="$totals/cbc:PayableAmount[normalize-space()]">
+                <tr class="payable">
+                  <th scope="row">ÖDENECEK TUTAR</th>
+                  <td><xsl:value-of select="fmt:amount(.)"/></td>
+                </tr>
+              </xsl:for-each>
             </tbody>
           </table>
         </div>
@@ -39,132 +106,16 @@
     </div>
   </xsl:template>
 
-  <xsl:template match="*" mode="total">
-    <xsl:if test="normalize-space()">
+  <xsl:template match="inv:Invoice/cac:WithholdingTaxTotal">
+    <xsl:variable name="total" select="cbc:TaxAmount[normalize-space()]"/>
+    <xsl:for-each select="if ($total) then $total else cac:TaxSubtotal/cbc:TaxAmount[normalize-space()]">
       <tr>
-        <xsl:if test="self::cbc:PayableAmount"><xsl:attribute name="class">payable</xsl:attribute></xsl:if>
         <th scope="row">
-          <xsl:choose>
-            <xsl:when test="self::cbc:LineExtensionAmount">MAL/HİZMET TOPLAMI</xsl:when>
-            <xsl:when test="self::cbc:AllowanceTotalAmount">İSKONTO</xsl:when>
-            <xsl:when test="self::cbc:TaxExclusiveAmount">ARA TOPLAM</xsl:when>
-            <xsl:when test="parent::cac:TaxSubtotal">
-              <xsl:call-template name="invoice-tax-name">
-                <xsl:with-param name="scheme" select="../cac:TaxCategory/cac:TaxScheme"/>
-                <xsl:with-param name="uppercase" select="true()"/>
-              </xsl:call-template>
-              <xsl:if test="normalize-space(../cbc:Percent)">
-                <xsl:value-of select="concat(' %', format-number(xs:decimal(../cbc:Percent), '0,####'))"/>
-              </xsl:if>
-              <xsl:text> TUTARI</xsl:text>
-            </xsl:when>
-            <xsl:when test="parent::cac:TaxTotal">VERGİ TOPLAMI</xsl:when>
-            <xsl:when test="self::cbc:TaxInclusiveAmount">VERGİLER DAHİL TUTAR</xsl:when>
-            <xsl:when test="self::cbc:PayableAmount">ÖDENECEK TUTAR</xsl:when>
-          </xsl:choose>
+          <xsl:text>KDV TEVKİFAT</xsl:text>
+          <xsl:apply-templates select="../cbc:Percent | ../cac:TaxSubtotal[last() = 1]/cbc:Percent"/>
         </th>
         <td><xsl:value-of select="fmt:amount(.)"/></td>
       </tr>
-    </xsl:if>
-  </xsl:template>
-
-  <xsl:template name="invoice-tax-name">
-    <xsl:param name="scheme"/>
-    <xsl:param name="uppercase" select="false()"/>
-    <xsl:choose>
-      <xsl:when test="normalize-space($scheme/cbc:TaxTypeCode) = '0015'">KDV</xsl:when>
-      <xsl:when test="$uppercase"><xsl:value-of select="fmt:uppercase($scheme/cbc:Name)"/></xsl:when>
-      <xsl:otherwise><xsl:value-of select="$scheme/cbc:Name"/></xsl:otherwise>
-    </xsl:choose>
-  </xsl:template>
-
-  <xsl:template match="cac:WithholdingTaxTotal" mode="withholding">
-    <xsl:param name="summary" select="false()"/>
-    <xsl:variable name="total" select="cbc:TaxAmount[normalize-space()]"/>
-    <xsl:variable name="subtotals" select="cac:TaxSubtotal/cbc:TaxAmount[normalize-space()]"/>
-    <xsl:for-each select="if (($summary and $total) or not($subtotals)) then $total else $subtotals">
-      <xsl:variable name="rate" select="(../self::cac:TaxSubtotal/cbc:Percent | ../self::cac:WithholdingTaxTotal[count(cac:TaxSubtotal) = 1]/cac:TaxSubtotal/cbc:Percent)[normalize-space()]"/>
-      <xsl:variable name="rate-label" select="if ($rate) then concat(' (%', format-number(xs:decimal($rate), '0,####'), ')') else ''"/>
-      <xsl:variable name="amount" select="fmt:amount(.)"/>
-      <xsl:choose>
-        <xsl:when test="$summary">
-          <tr>
-            <th scope="row">
-              <xsl:text>KDV TEVKİFAT</xsl:text><xsl:value-of select="$rate-label"/>
-            </th>
-            <td><xsl:value-of select="$amount"/></td>
-          </tr>
-        </xsl:when>
-        <xsl:otherwise>
-          <p><xsl:value-of select="$amount"/></p>
-          <p class="cell-detail">TEVKİFAT<xsl:value-of select="$rate-label"/></p>
-        </xsl:otherwise>
-      </xsl:choose>
     </xsl:for-each>
-  </xsl:template>
-
-  <xsl:template name="invoice-orders">
-    <xsl:variable name="orders" select="cac:OrderReference[normalize-space(cbc:ID) or normalize-space(cbc:IssueDate)]"/>
-    <xsl:if test="$orders">
-      <section class="document-orders">
-        <h2 class="eyebrow">SİPARİŞ BİLGİLERİ</h2>
-        <xsl:for-each select="$orders">
-          <p class="note order-reference">
-            <xsl:if test="normalize-space(cbc:ID)">
-              <span class="field-label">SİPARİŞ NO: </span>
-              <xsl:value-of select="cbc:ID"/>
-            </xsl:if>
-            <xsl:if test="normalize-space(cbc:IssueDate)">
-              <xsl:if test="normalize-space(cbc:ID)">
-                <xsl:text> / </xsl:text>
-              </xsl:if>
-              <span class="field-label">SİPARİŞ TARİHİ: </span>
-              <xsl:value-of select="format-date(xs:date(cbc:IssueDate[normalize-space()]), $date-pattern)"/>
-            </xsl:if>
-          </p>
-        </xsl:for-each>
-      </section>
-    </xsl:if>
-  </xsl:template>
-
-  <xsl:template name="invoice-notes">
-    <xsl:variable name="notes" select="cbc:Note[normalize-space() and not(normalize-space() = ($invoice-notice, $invoice-objection-notice))]"/>
-    <xsl:variable name="balance" select="$notes[starts-with(normalize-space(), 'Cari Bakiye Bilgisi:')]"/>
-    <xsl:variable name="due" select="cac:PaymentTerms/cbc:PaymentDueDate[normalize-space() and normalize-space() != normalize-space(current()/cbc:IssueDate)]"/>
-    <xsl:if test="$notes or $due">
-      <section class="document-notes">
-        <h2 class="eyebrow">NOTLAR</h2>
-        <xsl:for-each select="$notes except $balance">
-          <p class="note"><xsl:value-of select="."/></p>
-        </xsl:for-each>
-        <xsl:for-each select="$balance">
-          <p class="note balance-note"><xsl:call-template name="balance-note"/></p>
-        </xsl:for-each>
-        <xsl:for-each select="$due">
-          <p class="note payment-due-date">
-            <span class="field-label">SON ÖDEME TARİHİ: </span>
-            <xsl:value-of select="format-date(xs:date(.), $date-pattern)"/>
-          </p>
-        </xsl:for-each>
-      </section>
-    </xsl:if>
-  </xsl:template>
-
-  <!-- Keep free text intact when the decimal separator is ambiguous. -->
-  <xsl:template name="balance-note">
-    <xsl:variable name="tail" select="normalize-space(substring-after(., 'Cari Bakiye Bilgisi:'))"/>
-    <xsl:variable name="code" select="substring($tail, string-length($tail) - 2)"/>
-    <xsl:variable name="currency" select="$data/codes/currencies/currency[@code = $code]"/>
-    <xsl:variable name="amount" select="normalize-space(substring($tail, 1, string-length($tail) - 3))"/>
-    <xsl:variable name="turkish" select="matches($amount, '^[+-]?([0-9]+|[0-9]{1,3}(\.[0-9]{3})+),[0-9]+$')"/>
-    <xsl:variable name="plain" select="matches($amount, '^[+-]?[0-9]+(\.[0-9]+)?$') and not(matches($amount, '\.[0-9]{3}$'))"/>
-    <xsl:choose>
-      <xsl:when test="$currency and ($turkish or $plain)">
-        <xsl:text>Cari Bakiye Bilgisi: </xsl:text>
-        <xsl:variable name="value" select="if ($turkish) then translate(translate($amount, '.', ''), ',', '.') else $amount"/>
-        <xsl:value-of select="format-number(xs:decimal($value), $number-pattern), $currency" separator="&#160;"/>
-      </xsl:when>
-      <xsl:otherwise><xsl:value-of select="."/></xsl:otherwise>
-    </xsl:choose>
   </xsl:template>
 </xsl:stylesheet>

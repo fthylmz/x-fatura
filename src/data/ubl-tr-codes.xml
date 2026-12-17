@@ -21,4 +21,7 @@
     <currency code="USD">$</currency>
     <currency code="EUR">€</currency>
   </currencies>
+  <taxes>
+    <tax code="0015">KDV</tax>
+  </taxes>
 </codes>

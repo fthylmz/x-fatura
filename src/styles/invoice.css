@@ -12,7 +12,6 @@ body {
 }
 
 p,
-h1,
 h2 {
   margin: 0;
 }
@@ -58,10 +57,14 @@ h2 {
   width: 40%;
 }
 
-.brand-logo {
-  width: 140px;
+.brand svg,
+.authority-brand svg {
   display: block;
-  height: auto;
+}
+
+.brand svg {
+  width: 140px;
+  height: 64px;
 }
 
 .authority-brand {
@@ -69,15 +72,16 @@ h2 {
   text-align: center;
 }
 
-.gib-logo {
+.authority-brand svg {
   width: 87px;
-  display: block;
-  height: auto;
+  height: 87px;
   margin: 0 auto;
 }
 
-.document-title {
+.document-header h1 {
   margin: 2mm 0 0;
+  font-size: 9pt;
+  font-weight: 400;
 }
 
 .header-qr {
@@ -85,17 +89,10 @@ h2 {
   text-align: right;
 }
 
-.invoice-qr {
-  display: block;
+#invoice-qr {
   width: 140px;
   height: 140px;
   margin-left: auto;
-}
-
-h1 {
-  font-size: 9pt;
-  margin: 3px 0;
-  font-weight: 400;
 }
 
 .eyebrow {
@@ -103,12 +100,6 @@ h1 {
   font-size: 9pt;
   font-weight: 400;
   letter-spacing: 0.5px;
-}
-
-.document-number,
-.document-date {
-  font-size: 10pt;
-  font-weight: 700;
 }
 
 .document-parties {
@@ -123,6 +114,8 @@ h1 {
   width: 50%;
   padding-right: 3mm;
   vertical-align: top;
+  font-size: 9pt;
+  line-height: 1.2;
 }
 
 .document-party + .document-party {
@@ -131,16 +124,15 @@ h1 {
   border-left: 1px solid #dce0e2;
 }
 
+.document-party .eyebrow,
+.party-name {
+  line-height: 1.3;
+}
+
 .party-name {
   margin: 0.5mm 0;
   font-size: 11pt;
   font-weight: 700;
-}
-
-.address,
-.party-email {
-  font-size: 9pt;
-  line-height: 1.2;
 }
 
 .party-email {
@@ -149,12 +141,6 @@ h1 {
 
 .party-details {
   margin-top: 1mm;
-  font-size: 9pt;
-  line-height: 1.2;
-}
-
-.detail {
-  margin: 0;
 }
 
 .field-label {
@@ -166,6 +152,29 @@ h1 {
   border-bottom: 1px solid #dce0e2;
 }
 
+.document-references {
+  border-top: 1px solid #dce0e2;
+  padding: 1.5mm 0 0.5mm;
+  text-align: left;
+  font-size: 8pt;
+}
+
+.document-references > p,
+.reference-field {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.document-references > p {
+  padding-bottom: 1mm;
+}
+
+.reference-field {
+  padding-right: 3mm;
+}
+
+.document-identifiers,
 .metadata-fields {
   display: table;
   table-layout: fixed;
@@ -173,39 +182,55 @@ h1 {
 }
 
 .document-identifiers {
-  display: table;
-  table-layout: fixed;
-  width: 100%;
   padding: 2mm 0;
   border-bottom: 1px solid #dce0e2;
 }
 
-.document-customization,
-.document-scenario,
-.document-uuid {
+.document-identifiers > p {
   display: table-cell;
   vertical-align: middle;
   font-size: 8pt;
-}
-
-.document-customization {
   width: 40%;
 }
 
-.document-scenario {
+.document-identifiers > p:nth-child(2) {
   width: 20%;
   text-align: center;
 }
 
-.metadata-cell {
+.document-identifiers > p:last-child {
+  text-align: right;
+}
+
+.metadata-fields > div {
   display: table-cell;
   vertical-align: top;
+  width: 30%;
   padding: 2mm 2mm 2mm 0;
   font-size: 9pt;
 }
 
-.metadata-cell .eyebrow {
+.metadata-fields > div:nth-child(3) {
+  width: 25%;
+}
+
+.metadata-fields > div:last-child {
+  width: 15%;
+  padding-right: 0;
+}
+
+.metadata-fields .eyebrow {
   margin-bottom: 1mm;
+}
+
+.metadata-primary {
+  font-size: 10pt;
+  font-weight: 700;
+}
+
+.issue-time {
+  font-size: 8pt;
+  font-weight: 400;
 }
 
 .document-lines {
@@ -241,14 +266,6 @@ caption {
   width: 4%;
 }
 
-.col-description {
-  width: 44%;
-}
-
-.col-description-discount {
-  width: 34%;
-}
-
 .col-discount {
   width: 10%;
 }
@@ -274,22 +291,14 @@ caption {
   text-align: right;
 }
 
-.row-index {
-  color: #59636a;
-}
-
 .item-name {
   font-weight: 700;
 }
 
-.item-code,
 .cell-detail {
   display: block;
   color: #59636a;
   margin-top: 1mm;
-}
-
-.cell-detail {
   font-size: 8pt;
 }
 
@@ -334,8 +343,7 @@ caption {
   margin-bottom: 2mm;
 }
 
-.document-notes .eyebrow,
-.document-orders .eyebrow {
+.document-context .eyebrow {
   font-weight: 700;
 }
 
@@ -368,6 +376,10 @@ caption {
   border-top: 2px solid #d02d1e;
   font-weight: 700;
   font-size: 12pt;
+}
+
+.document-lines td:first-child {
+  color: #59636a;
 }
 
 .note {
@@ -425,19 +437,7 @@ caption {
   }
 }
 
-.invoice-notice {
-  white-space: normal;
-  margin-top: 0;
-  text-align: left;
-}
-
-.document-uuid {
-  width: 40%;
-  text-align: right;
-}
-
 .document-legal {
-  margin-top: 0;
   padding-left: 2mm;
   border-left: 2px solid #d02d1e;
 }
@@ -448,45 +448,4 @@ caption {
 
 .bank-label {
   font-weight: 700;
-}
-
-.issue-time {
-  display: inline;
-  font-size: 8pt;
-  font-weight: 400;
-}
-
-.metadata-cell:first-child,
-.metadata-cell:nth-child(2) {
-  width: 30%;
-}
-
-.metadata-cell:nth-child(3) {
-  width: 25%;
-}
-
-.metadata-cell:last-child {
-  width: 15%;
-  padding-right: 0;
-}
-
-.document-references {
-  border-top: 1px solid #dce0e2;
-  padding: 1.5mm 0 0.5mm;
-  text-align: left;
-  font-size: 8pt;
-}
-
-.document-reference {
-  display: inline-block;
-  max-width: 100%;
-  vertical-align: top;
-  padding-bottom: 1mm;
-}
-
-.reference-field {
-  display: inline-block;
-  max-width: 100%;
-  vertical-align: top;
-  padding-right: 3mm;
 }

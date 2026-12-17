@@ -6,20 +6,20 @@
       <div class="brand">
         <div class="header-mark">
           <div class="header-mark-content">
-            <img class="brand-logo" asset:href="local/logo.png" alt="Firma logosu"/>
+            <svg asset:href="local/logo.svg"/>
           </div>
         </div>
       </div>
       <div class="authority-brand">
         <div class="header-mark">
           <div class="header-mark-content">
-            <img class="gib-logo" asset:href="src/assets/gib.jpg" alt="Gelir İdaresi Başkanlığı"/>
+            <svg asset:href="src/assets/gib.svg"/>
           </div>
         </div>
-        <h1 class="document-title">E-FATURA</h1>
+        <h1>E-FATURA</h1>
       </div>
       <div class="header-qr">
-        <div class="invoice-qr" id="invoice-qr"></div>
+        <div id="invoice-qr"></div>
       </div>
     </div>
   </xsl:template>

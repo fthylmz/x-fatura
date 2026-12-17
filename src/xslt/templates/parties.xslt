@@ -6,62 +6,82 @@
   exclude-result-prefixes="#all">
   <xsl:template name="parties">
     <div class="document-parties">
-      <xsl:call-template name="party">
-        <xsl:with-param name="party" select="cac:AccountingSupplierParty/cac:Party"/>
-        <xsl:with-param name="label" select="'DÜZENLEYEN'"/>
-      </xsl:call-template>
-      <xsl:call-template name="party">
-        <xsl:with-param name="party" select="cac:AccountingCustomerParty/cac:Party"/>
-        <xsl:with-param name="label" select="'SAYIN'"/>
-      </xsl:call-template>
+      <xsl:apply-templates mode="party" select="
+        cac:AccountingSupplierParty/cac:Party,
+        cac:AccountingCustomerParty/cac:Party
+      "/>
     </div>
   </xsl:template>
 
-  <xsl:template name="party">
-    <xsl:param name="party"/>
-    <xsl:param name="label"/>
+  <xsl:template match="cac:Party" mode="party">
     <section class="document-party">
-      <h2 class="eyebrow"><xsl:value-of select="$label"/></h2>
-      <xsl:for-each select="$party">
-        <xsl:variable name="name" select="(cac:PartyName/cbc:Name[normalize-space()],
-          string-join((cac:Person/cbc:FirstName, cac:Person/cbc:FamilyName)[normalize-space()], ' '))[1]"/>
-        <p class="party-name"><xsl:value-of select="fmt:uppercase($name)"/></p>
-        <xsl:for-each select="cac:Contact/cbc:ElectronicMail[normalize-space()]">
-          <p class="party-email"><xsl:value-of select="."/></p>
-        </xsl:for-each>
-        <xsl:for-each select="cac:PostalAddress">
-          <xsl:variable name="street" select="(cbc:StreetName, cbc:BuildingName, cbc:BuildingNumber, cac:AddressLine/cbc:Line)[normalize-space()]"/>
-          <xsl:variable name="city" select="(cbc:CitySubdivisionName, cbc:CityName, cbc:PostalZone, cac:Country/cbc:Name)[normalize-space()]"/>
-          <xsl:if test="$street">
-            <p class="address"><xsl:value-of select="fmt:uppercase(string-join($street, ' '))"/></p>
-          </xsl:if>
-          <xsl:if test="$city">
-            <p class="address"><xsl:value-of select="fmt:uppercase(string-join($city, ' / '))"/></p>
-          </xsl:if>
-        </xsl:for-each>
+      <h2 class="eyebrow">
+        <xsl:choose>
+          <xsl:when test="parent::cac:AccountingSupplierParty">DÜZENLEYEN</xsl:when>
+          <xsl:otherwise>SAYIN</xsl:otherwise>
+        </xsl:choose>
+      </h2>
+
+      <xsl:variable name="name" select="(cac:PartyName/cbc:Name[normalize-space()])[1]"/>
+      <p class="party-name">
+        <xsl:choose>
+          <xsl:when test="$name">
+            <xsl:value-of select="fmt:uppercase($name)"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="fmt:uppercase(string-join(
+              (cac:Person/cbc:FirstName, cac:Person/cbc:FamilyName)[normalize-space()], ' '))"/>
+          </xsl:otherwise>
+        </xsl:choose>
+      </p>
+
+      <xsl:variable name="email" select="cac:Contact/cbc:ElectronicMail"/>
+      <xsl:if test="normalize-space($email)">
+        <p class="party-email"><xsl:value-of select="$email"/></p>
+      </xsl:if>
+
+      <xsl:for-each select="cac:PostalAddress">
+        <xsl:variable name="street" select="(
+          cbc:StreetName[normalize-space()],
+          cbc:BuildingName[normalize-space()],
+          cbc:BuildingNumber[normalize-space()]/concat('NO: ', .),
+          cbc:Room[normalize-space()]/concat('KAPI NO: ', .)
+        )"/>
+        <xsl:variable name="city" select="(
+          cbc:CitySubdivisionName, cbc:CityName, cbc:PostalZone, cac:Country/cbc:Name
+        )[normalize-space()]"/>
+        <xsl:if test="exists($street)">
+          <p><xsl:value-of select="fmt:uppercase(string-join($street, ' '))"/></p>
+        </xsl:if>
+        <xsl:if test="$city">
+          <p><xsl:value-of select="fmt:uppercase(string-join($city, ' / '))"/></p>
+        </xsl:if>
+      </xsl:for-each>
+
+      <xsl:variable name="ids" select="cac:PartyIdentification/cbc:ID[normalize-space()]"/>
+      <xsl:variable name="tax-id" select="$ids[@schemeID = ('VKN', 'TCKN')]"/>
+      <xsl:variable name="office" select="cac:PartyTaxScheme/cac:TaxScheme/cbc:Name[normalize-space()]"/>
+      <xsl:variable name="mersis" select="$ids[@schemeID = 'MERSISNO']"/>
+      <xsl:if test="$tax-id or $office or $mersis">
         <div class="party-details">
-          <xsl:variable name="ids" select="cac:PartyIdentification/cbc:ID[normalize-space()]"/>
-          <xsl:variable name="tax-ids" select="$ids[@schemeID = ('VKN', 'TCKN')]"/>
-          <xsl:variable name="offices" select="cac:PartyTaxScheme/cac:TaxScheme/cbc:Name[normalize-space()]"/>
-          <xsl:if test="$tax-ids or $offices">
-            <p class="party-tax-details">
-              <xsl:for-each select="$tax-ids">
-                <xsl:if test="position() gt 1"><xsl:text> · </xsl:text></xsl:if>
-                <span class="field-label"><xsl:value-of select="@schemeID"/>: </span>
-                <xsl:value-of select="."/>
-              </xsl:for-each>
-              <xsl:for-each select="$offices">
-                <xsl:if test="$tax-ids or position() gt 1"><xsl:text> · </xsl:text></xsl:if>
+          <xsl:if test="$tax-id or $office">
+            <p>
+              <xsl:if test="$tax-id">
+                <span class="field-label"><xsl:value-of select="$tax-id/@schemeID"/>: </span>
+                <xsl:value-of select="$tax-id"/>
+              </xsl:if>
+              <xsl:if test="$tax-id and $office"><xsl:text> · </xsl:text></xsl:if>
+              <xsl:if test="$office">
                 <span class="field-label">VD: </span>
-                <xsl:value-of select="fmt:uppercase(.)"/>
-              </xsl:for-each>
+                <xsl:value-of select="fmt:uppercase($office)"/>
+              </xsl:if>
             </p>
           </xsl:if>
-          <xsl:for-each select="$ids[@schemeID = 'MERSISNO']">
-            <p class="detail"><span class="field-label">MERSİS NO: </span><xsl:value-of select="."/></p>
-          </xsl:for-each>
+          <xsl:if test="$mersis">
+            <p><span class="field-label">MERSİS NO: </span><xsl:value-of select="$mersis"/></p>
+          </xsl:if>
         </div>
-      </xsl:for-each>
+      </xsl:if>
     </section>
   </xsl:template>
 </xsl:stylesheet>
