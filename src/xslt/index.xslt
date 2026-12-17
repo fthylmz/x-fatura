@@ -19,8 +19,6 @@
   <xsl:variable name="despatch-references" select="/inv:Invoice/cac:DespatchDocumentReference[normalize-space(cbc:ID) or normalize-space(cbc:IssueDate)]"/>
   <xsl:variable name="line-discounts" select="/inv:Invoice/cac:InvoiceLine/cac:AllowanceCharge
     [normalize-space(cbc:ChargeIndicator) = ('false', '0')][cbc:Amount[normalize-space() and number(.) != 0]]"/>
-  <xsl:variable name="invoice-objection-notice" select="'İşbu faturaya 7 gün içinde itiraz edilmediği takdirde kabul edilmiş sayılır.'"/>
-  <xsl:variable name="invoice-notice" select="concat('İrsaliye yerine geçerlidir. ', $invoice-objection-notice)"/>
 
   <xsl:template match="/">
     <xsl:if test="not(inv:Invoice)">

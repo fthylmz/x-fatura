@@ -437,14 +437,7 @@ caption {
   }
 }
 
-.invoice-notice {
-  white-space: normal;
-  margin-top: 0;
-  text-align: left;
-}
-
 .document-legal {
-  margin-top: 0;
   padding-left: 2mm;
   border-left: 2px solid #d02d1e;
 }
