@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema"
   xmlns:asset="urn:x-fatura:asset"
   xmlns:inv="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
@@ -18,7 +19,7 @@
 
   <xsl:variable name="despatch-references" select="/inv:Invoice/cac:DespatchDocumentReference[normalize-space(cbc:ID) or normalize-space(cbc:IssueDate)]"/>
   <xsl:variable name="line-discounts" select="/inv:Invoice/cac:InvoiceLine/cac:AllowanceCharge
-    [normalize-space(cbc:ChargeIndicator) = ('false', '0')][cbc:Amount[normalize-space() and number(.) != 0]]"/>
+    [normalize-space(cbc:ChargeIndicator) = ('false', '0')][cbc:Amount[normalize-space()][xs:decimal(.) ne 0]]"/>
 
   <xsl:template match="/">
     <xsl:if test="not(inv:Invoice)">

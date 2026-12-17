@@ -4,8 +4,7 @@
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
   exclude-result-prefixes="#all">
   <xsl:template name="footer">
-    <xsl:variable name="payments" select="cac:PaymentMeans[normalize-space(cbc:PaymentChannelCode)
-      or cac:PayeeFinancialAccount/(cbc:ID | cbc:CurrencyCode)[normalize-space()]]"/>
+    <xsl:variable name="payments" select="cac:PaymentMeans[cac:PayeeFinancialAccount/cbc:ID[normalize-space()]]"/>
     <xsl:variable name="notice" select="'İrsaliye yerine geçer.'"/>
     <xsl:variable name="show-notice" select="not($despatch-references or cbc:Note[normalize-space() = ($notice, 'İrsaliye yerine geçer')])"/>
     <xsl:if test="$payments or $show-notice">
