@@ -9,6 +9,7 @@
   <xsl:output method="html" version="5.0" include-content-type="no" encoding="UTF-8" indent="no"/>
   <xsl:include href="templates/formatting.xslt"/>
   <xsl:include href="templates/header.xslt"/>
+  <xsl:include href="templates/qr.xslt"/>
   <xsl:include href="templates/parties.xslt"/>
   <xsl:include href="templates/metadata.xslt"/>
   <xsl:include href="templates/lines.xslt"/>
@@ -46,6 +47,7 @@
           <xsl:call-template name="footer"/>
         </main>
         <script asset:href="src/vendor/qrcode.js"/>
+        <script asset:href="src/scripts/invoice-qr.js"/>
       </body>
     </html>
   </xsl:template>
