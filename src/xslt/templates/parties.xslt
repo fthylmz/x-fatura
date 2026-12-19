@@ -62,7 +62,8 @@
       <xsl:variable name="tax-id" select="$ids[@schemeID = ('VKN', 'TCKN')]"/>
       <xsl:variable name="office" select="cac:PartyTaxScheme/cac:TaxScheme/cbc:Name[normalize-space()]"/>
       <xsl:variable name="mersis" select="$ids[@schemeID = 'MERSISNO']"/>
-      <xsl:if test="$tax-id or $office or $mersis">
+      <xsl:variable name="trade-registry" select="$ids[@schemeID = 'TICARETSICILNO']"/>
+      <xsl:if test="$tax-id or $office or $mersis or $trade-registry">
         <div class="party-details">
           <xsl:if test="$tax-id or $office">
             <p>
@@ -77,8 +78,16 @@
               </xsl:if>
             </p>
           </xsl:if>
-          <xsl:if test="$mersis">
-            <p><span class="field-label">MERSİS NO: </span><xsl:value-of select="$mersis"/></p>
+          <xsl:if test="$mersis or $trade-registry">
+            <p>
+              <xsl:if test="$mersis">
+                <span class="field-label">MERSİS NO: </span><xsl:value-of select="$mersis"/>
+              </xsl:if>
+              <xsl:if test="$mersis and $trade-registry"><xsl:text> · </xsl:text></xsl:if>
+              <xsl:if test="$trade-registry">
+                <span class="field-label">TİCARET SİCİL NO: </span><xsl:value-of select="$trade-registry"/>
+              </xsl:if>
+            </p>
           </xsl:if>
         </div>
       </xsl:if>
