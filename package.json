@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node tools/build.js",
     "render": "node tools/render.js",
+    "test": "node --test",
     "format": "biome format --write .",
     "lint": "biome lint .",
     "check": "biome check ."
