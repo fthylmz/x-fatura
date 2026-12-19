@@ -20,6 +20,7 @@
       </div>
       <div class="header-qr">
         <div id="invoice-qr"></div>
+        <xsl:call-template name="qr-fields"/>
       </div>
     </div>
   </xsl:template>

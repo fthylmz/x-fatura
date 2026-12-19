@@ -59,9 +59,11 @@
 
   <xsl:template match="script/@asset:href">
     <xsl:variable name="uri" select="resolve-uri(., $base-uri)"/>
-    <xsl:text>/*&#10;</xsl:text>
-    <xsl:value-of select="unparsed-text(resolve-uri('LICENSE', $uri), 'UTF-8')"/>
-    <xsl:text>&#10;*/&#10;</xsl:text>
+    <xsl:if test="starts-with(., 'src/vendor/')">
+      <xsl:text>/*&#10;</xsl:text>
+      <xsl:value-of select="unparsed-text(resolve-uri('LICENSE', $uri), 'UTF-8')"/>
+      <xsl:text>&#10;*/&#10;</xsl:text>
+    </xsl:if>
     <xsl:value-of select="unparsed-text($uri, 'UTF-8')"/>
   </xsl:template>
 
