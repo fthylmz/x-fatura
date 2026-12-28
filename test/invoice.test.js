@@ -16,6 +16,10 @@ test("renders the multipage invoice and its QR fields", () => {
   ]);
 
   const html = readFileSync(output, "utf8");
+  const css = html.match(/<style\b[^>]*>(.*?)<\/style>/s)?.[1];
+  assert.match(css, /body\s*\{[^}]*\scolor:\s*#202d35\b/i);
+  assert.match(css, /\.document-header\s*\{[^}]*border-bottom:[^;]*#c52437\b/i);
+
   const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   const no = "TST2026000000003";
   const ettn = "a7ae8852-e38c-48ca-baae-4e6e032b9f30";
