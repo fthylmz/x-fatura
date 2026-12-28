@@ -67,15 +67,6 @@ h2 {
   height: 64px;
 }
 
-/* Map the original ON-X logo fills without changing the local SVG. */
-.brand svg [fill="#0f1d25"] {
-  fill: #202d35;
-}
-
-.brand svg [fill="#d02d1e"] {
-  fill: #c52437;
-}
-
 .authority-brand {
   width: 20%;
   text-align: center;
