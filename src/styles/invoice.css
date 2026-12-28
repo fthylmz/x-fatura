@@ -5,7 +5,7 @@
 body {
   font-family: Arial, Helvetica, sans-serif;
   font-size: 10pt;
-  color: #0f1d25;
+  color: #202d35;
   background: #fff;
   margin: 0;
   line-height: 1.3;
@@ -28,7 +28,7 @@ h2 {
   table-layout: fixed;
   width: 100%;
   padding-bottom: 3mm;
-  border-bottom: 2px solid #d02d1e;
+  border-bottom: 2px solid #c52437;
 }
 
 .brand,
@@ -65,6 +65,15 @@ h2 {
 .brand svg {
   width: 140px;
   height: 64px;
+}
+
+/* Map the original ON-X logo fills without changing the local SVG. */
+.brand svg [fill="#0f1d25"] {
+  fill: #202d35;
+}
+
+.brand svg [fill="#d02d1e"] {
+  fill: #c52437;
 }
 
 .authority-brand {
@@ -257,8 +266,8 @@ caption {
 
 .document-lines th {
   padding: 2mm 1mm;
-  border-top: 1px solid #0f1d25;
-  border-bottom: 1px solid #0f1d25;
+  border-top: 1px solid #202d35;
+  border-bottom: 1px solid #202d35;
   font-weight: 700;
   text-align: left;
 }
@@ -380,7 +389,7 @@ caption {
 .payable th,
 .payable td {
   padding-top: 2mm;
-  border-top: 2px solid #d02d1e;
+  border-top: 2px solid #c52437;
   font-weight: 700;
   font-size: 12pt;
 }
@@ -446,7 +455,7 @@ caption {
 
 .document-legal {
   padding-left: 2mm;
-  border-left: 2px solid #d02d1e;
+  border-left: 2px solid #c52437;
 }
 
 .bank-accounts + .document-legal {
